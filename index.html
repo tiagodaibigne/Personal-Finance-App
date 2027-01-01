@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DeYm8f2Q3+bH70K+KB49tf8vLUI1F3TJtcq3G7c39sI=' https://accounts.google.com/gsi/client https://unpkg.com/leaflet@1.9.4/dist/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com/leaflet@1.9.4/dist/ https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://server.arcgisonline.com https://unpkg.com/leaflet@1.9.4/dist/; connect-src 'self' wss://ws.kraken.com https://sheets.googleapis.com https://www.googleapis.com https://accounts.google.com/gsi/ https://api.frankfurter.app https://api.frankfurter.dev https://fonts.googleapis.com https://fonts.gstatic.com; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nmJchqlpaHwaQrFbCXB7K/vqUu5zHiqSRNJXpJ8j/LM=' https://accounts.google.com/gsi/client https://unpkg.com/leaflet@1.9.4/dist/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com/leaflet@1.9.4/dist/ https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://server.arcgisonline.com https://unpkg.com/leaflet@1.9.4/dist/; connect-src 'self' wss://ws.kraken.com https://sheets.googleapis.com https://www.googleapis.com https://accounts.google.com/gsi/ https://api.frankfurter.app https://api.frankfurter.dev https://fonts.googleapis.com https://fonts.gstatic.com; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"/>
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -397,6 +397,9 @@ select.fi{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 .pl-on .ptabs,.pl-on .pstep,.pl-on .st-rng{display:none!important}
 .pl-c{display:block;overflow:visible}.pl-c text{font-family:var(--font)}
 .yo-card .yo-tot small{color:var(--t2);font-weight:500}
+.pl-w{width:100%;background:none;border:0;text-align:left;font-family:var(--font);color:inherit;cursor:pointer}
+.pl-w b{display:inline-flex;align-items:center;gap:6px;color:var(--t1)}.pl-w svg{color:var(--t2);flex-shrink:0}
+.pl-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff5a52;margin-right:8px}
 .pl-i{font-style:normal;color:var(--green)}
 .pl-y{background:var(--bg-card);border-radius:var(--r);box-shadow:var(--card-shadow);margin-bottom:12px;overflow:hidden}
 .pl-h{display:block;width:100%;background:none;border:0;padding:14px 16px;text-align:left;color:var(--t1);font-family:var(--font);cursor:pointer}
@@ -545,12 +548,13 @@ const TX_HEADERS=['account','category','currency','amount','ref_currency_amount'
 // ============ APP VERSION & CHANGELOG ============
 // Production-era versioning: MAJOR.MINOR (e.g. v4.0). Bump MINOR each release;
 // bump MAJOR for a significant milestone. Update APP_WHATS_NEW with each release.
-var APP_VERSION='4.22';
+var APP_VERSION='4.23';
 var APP_WHATS_NEW={
-  version:'4.22',
+  version:'4.23',
   date:'January 2027',
   items:[
     'Euro rate: the lowest on the last forex trading day of each month, from Kraken since March 2020. Tap Change on a past month to type your own',
+    'Profit / loss: months in red now show on the chart. Tap a line to see the entries behind it',
     'Statistics, Profit / loss: every month and year since your first entry, the running total, in pounds and euros',
     'It checks itself against your total balance and names any difference. It replaces the old Net tab',
     'Statistics, Groups: all your spending in four groups',
@@ -3188,7 +3192,7 @@ function fxFor(ym){
   if(fxOk(v=f.set[ym])&&!now)return{r:v,src:'set',day:day};
   if(!now){
     if((v=fxTable(ym))||fxOk(v=f.low[ym]))return{r:v,src:'low',day:day};
-    if(f.days[day]&&fxOk(v=f.days[day].l))return{r:v,src:'low',day:day};
+    if(f.days[day]&&f.days[day].done&&fxOk(v=f.days[day].l))return{r:v,src:'low',day:day};
     if(f.ecb[ym]&&fxOk(v=f.ecb[ym]))return{r:v,src:'ecb',day:day};
   }else if(f.days[day]&&fxOk(v=f.days[day].l))return{r:v,src:'sofar',day:day};
   v=liveRates.EUR?1/liveRates.EUR:0;
@@ -3225,12 +3229,12 @@ function fxMarket(){
 async function fxRefresh(months){
   var f=fxStore(),now=ymNow(),last=ymShift(now,-1),seen=function(){return months.map(function(m){return fxFor(m).r+fxFor(m).src;}).join();},was=seen();
   var need=function(m){return m<now&&!f.set[m]&&!fxTable(m)&&!f.low[m];};
-  if(Date.now()-f.t>18e5||(need(last)&&!f.days[fxDay(last)]))await fxMarket();
+  if(Date.now()-f.t>18e5||(need(last)&&!(f.days[fxDay(last)]||{}).done))await fxMarket();
   var add={};
   [last].concat(months).forEach(function(m){var d=f.days[fxDay(m)];if(need(m)&&d&&d.done){f.low[m]=d.l;add[m]=d.l;}});
   if(Object.keys(add).length){fxKeep();saveSetting('fxLowEUR',function(old){return Object.assign({},old,add);}).catch(function(){});}
   for(var i=0;i<months.length;i++){var m=months[i];
-    if(need(m)&&!f.ecb[m]&&!f.days[fxDay(m)]&&!fxTried[m]){fxTried[m]=1;try{var d=await ecbRates(fxDay(m));if(fxOk(d.rates.EUR)){f.ecb[m]=d.rates.EUR;fxKeep();}}catch(e){}}}
+    if(need(m)&&!f.ecb[m]&&!(f.days[fxDay(m)]||{}).done&&!fxTried[m]){fxTried[m]=1;try{var d=await ecbRates(fxDay(m));if(fxOk(d.rates.EUR)){f.ecb[m]=d.rates.EUR;fxKeep();}}catch(e){}}}
   return was!==seen();
 }
 // Small settings kept in the Settings tab of your Google Sheet, so every device agrees.
@@ -3500,6 +3504,8 @@ function plChart(ms){
   return '<svg class="pl-c" width="100%" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Running total since '+ys[0][0]+'"><defs><linearGradient id="plg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c+'" stop-opacity=".34"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></linearGradient><linearGradient id="pll" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="'+c+'"/><stop offset="1" stop-color="'+(up?'#3fd0c0':'#ff9966')+'"/></linearGradient></defs>'
     +'<path d="M4 '+Y(0).toFixed(1)+' L'+(W-8)+' '+Y(0).toFixed(1)+'" stroke="var(--border)" stroke-width="1"/>'
     +'<path d="'+d+' L'+X(e).toFixed(1)+' '+Y(0).toFixed(1)+' L4 '+Y(0).toFixed(1)+' Z" fill="url(#plg)"/><path d="'+d+'" fill="none" stroke="url(#pll)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>'
+    +'<g fill="none" stroke="#e05252" stroke-width="3.5" stroke-linecap="round">'+ms.map(function(m,i){return i&&m.gbp<-.004?'<path d="M'+X(i-1).toFixed(1)+' '+Y(ms[i-1].tot).toFixed(1)+' L'+X(i).toFixed(1)+' '+Y(m.tot).toFixed(1)+'"/>':'';}).join('')+'</g>'
+    +'<g class="pl-neg" fill="#ff5a52" stroke="var(--bg-card)" stroke-width="1.2">'+ms.map(function(m,i){return m.gbp<-.004?'<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(m.tot).toFixed(1)+'" r="3.6"/>':'';}).join('')+'</g>'
     +'<circle cx="'+X(e).toFixed(1)+'" cy="'+Y(ms[e].tot).toFixed(1)+'" r="5" fill="'+(up?'#3fd0c0':'#ff9966')+'"/>'
     +ys.filter(function(q,i){return i%st===0&&X(q[1])<W-26;}).map(function(q){return '<text x="'+X(q[1]).toFixed(1)+'" y="'+(H-3)+'" fill="var(--t2)" font-size="10.5">'+q[0]+'</text>';}).join('')+'</svg>';
 }
@@ -3507,19 +3513,20 @@ var plOpen=null;
 function plView(pl,filtered){
   if(!pl.months.length)return '<div class="empty"><p>No income or spending yet.</p></div>';
   if(!plOpen){plOpen={};plOpen[pl.years[pl.years.length-1].y]=1;}
-  var n=pl.months.length,plus=pl.months.filter(function(m){return m.gbp>0;}).length,cy=ymNow().substring(0,4);
+  var n=pl.months.length,plus=pl.months.filter(function(m){return m.gbp>.004;}).length,red=pl.months.filter(function(m){return m.gbp<-.004;}),cy=ymNow().substring(0,4);
   var full=pl.years.filter(function(Y){return Y.months.length===12&&Y.y<cy;}),best=full.slice().sort(function(a,b){return b.gbp-a.gbp;})[0];
   function row(l,v,c,sub){return '<div class="yo-row"><span>'+l+(sub?'<small>'+sub+'</small>':'')+'</span><b'+(c?' style="color:'+c+'"':'')+'>'+v+'</b></div>';}
+  function tap(k,l,v,sub){return '<button class="yo-row pl-w" data-plw="'+k+'"><span>'+l+(sub?'<small>'+sub+'</small>':'')+'</span><b>'+v+'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9,6 15,12 9,18"/></svg></b></button>';}
   var h='<div class="card yo-card"><div class="sec-lbl">Total to date</div><div class="yo-big" style="color:'+plCol(pl.gbp)+'">'+plSign(pl.gbp)+'</div><div class="cu-e">= '+plMoney(pl.eur,'EUR')+'</div>'
     +'<p class="yo-foot" style="margin:6px 0 10px">Income minus spending since '+ymLabel(pl.months[0].ym)+(filtered?', for your filter':'')+'.</p>'+plChart(pl.months)
-    +'<div style="margin-top:8px">'+row('Months in plus',plus+' of '+n)+row('Average a month',plSign(pl.gbp/n),plCol(pl.gbp))+(best?row('Best year',best.y+' <i class="pl-i">'+plSign(best.gbp)+'</i>'):'')+'</div></div>';
+    +'<div style="margin-top:8px">'+row('Months in plus',plus+' of '+n)+(red.length?tap('red','<i class="pl-dot"></i>Months in red',red.length):'')+(n-plus-red.length>0?row('Months with nothing logged',n-plus-red.length):'')+row('Average a month',plSign(pl.gbp/n),plCol(pl.gbp))+(best?row('Best year',best.y+' <i class="pl-i">'+plSign(best.gbp)+'</i>'):'')+'</div></div>';
   if(!filtered){
     var k=plCheck(pl);
     h+='<div class="card yo-card"><div class="sec-lbl">Does it match your balance?</div>'+row('Total to date',plSign(pl.gbp))
       +(Math.abs(k.undated)>=.01?row('Entries with no date',plSign(k.undated)):'')
       +(Math.abs(k.open)>=.01?row('Starting balances',plSign(k.open)):'')
-      +(Math.abs(k.moved)>=.01?row('Transfers',plSign(k.moved),'','rate differences, or money moved to savings'):'')
-      +(Math.abs(k.out)>=.01?row('Accounts outside the balance',plSign(k.out),'','savings or removed accounts'):'')
+      +(Math.abs(k.moved)>=.01?tap('moved','Transfers between your accounts',plSign(k.moved),'where the two sides are not equal'):'')
+      +(Math.abs(k.out)>=.01?tap('out','Logged on other accounts',plSign(k.out),'savings or removed accounts, not in this balance'):'')
       +'<div class="yo-tot">'+row('Total balance (GBP)',plMoney(k.bal),k.ok?'var(--green)':'var(--red)',k.ok?'Matches the Balance tab ✓':'Does not match the Balance tab')+'</div></div>';
   }
   var all=pl.years.every(function(Y){return plOpen[Y.y];});
@@ -3535,7 +3542,40 @@ function plView(pl,filtered){
   }).join('');
   return h+'<p class="mx-n">Pounds are the amounts saved with each entry. Euros use the lowest rate on each month\'s last forex trading day. A year in euros is its months added up. The bars show January to December.</p>';
 }
+// The entries behind a line of the match card, or the months that lost money.
+function plWhy(kind,pl){
+  var inBal={},name={},items=[],title,intro;
+  ACCOUNTS.forEach(function(a){name[a.ID]=a.Name||a.ID;if(a.AccType!=='savings')inBal[a.ID]=1;});
+  var nm=function(id){return esc(name[id]||id||'Unknown');},val=function(t){var v=parseFloat(t.ref_currency_amount);return isNaN(v)?parseFloat(t.amount)||0:v;};
+  var day=function(d){var x=new Date((d||'').replace(' ','T'));return isNaN(x)?'No date':x.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});};
+  if(kind==='red'){
+    title='Months in red';intro='Months when you spent more than you earned, newest first.';
+    items=pl.months.filter(function(m){return m.gbp<-.004;}).reverse().map(function(m){return{l:ymLabel(m.ym),s:plSign(m.eur,'EUR'),v:m.gbp};});
+  }else if(kind==='out'){
+    title='Logged on other accounts';intro='These entries sit on an account that is not part of your total balance. If one is a mistake, open it in Records and change its account.';
+    items=TX.filter(function(t){return t.type!=='transfer'&&!inBal[t.account];}).map(function(t){return{d:t.date,l:esc(t.payee||getCat(t.category).Name),s:day(t.date)+' · '+nm(t.account)+' · '+esc(getCat(t.category).Name),v:-val(t)};});
+  }else{
+    title='Transfers between your accounts';intro='A transfer has two sides: money out of one account, money into the other. They should cancel out. Small gaps are normal when you swap pounds and euros.';
+    var P={};TX.forEach(function(t){if(t.type!=='transfer')return;var k=(t.date||'').substring(0,16);(P[k]=P[k]||[]).push(t);});
+    Object.keys(P).forEach(function(k){if(P[k].length<3)return;P[k].forEach(function(t){var q=k+'|'+[t.account,t.transfer].sort().join('|');(P[q]=P[q]||[]).push(t);});delete P[k];});
+    Object.keys(P).forEach(function(k){
+      var ts=P[k],v=0;ts.forEach(function(t){if(inBal[t.account])v+=val(t);});if(Math.abs(v)<.005)return;
+      var up=ts.filter(function(t){return val(t)>0;}).length,sv=ts.filter(function(t){return !inBal[t.account];})[0]||(ts.length===1&&!inBal[ts[0].transfer]?{account:ts[0].transfer}:null);
+      var same=ts.length>1&&(up===ts.length||up===0);
+      items.push({d:ts[0].date,l:nm(ts[0].account)+' and '+nm(ts[0].transfer),v:v,bad:same,s:day(ts[0].date)+' · '+(same?'Both sides are '+(up?'plus':'minus')+'. One should be '+(up?'minus':'plus')+'.':sv?'Moved '+(v<0?'to ':'from ')+nm(sv.account):ts.length===1?'Only one side was saved.':'Exchange-rate gap')});
+    });
+  }
+  if(kind!=='red')items.sort(function(a,b){return a.d<b.d?1:-1;});
+  var ov=document.createElement('div');ov.className='overlay';ov.style.zIndex='300';
+  ov.innerHTML='<div class="sheet"><div class="handle"></div><div class="mtitle">'+title+'</div><p class="mx-n">'+intro+'</p><div class="mx">'
+    +items.slice(0,200).map(function(i){return '<div class="yo-row"><span>'+i.l+'<small'+(i.bad?' style="color:#d9a441"':'')+'>'+i.s+'</small></span><b style="color:'+plCol(i.v)+'">'+plSign(i.v)+'</b></div>';}).join('')
+    +'</div><button class="btn sec" id="pw-x">Close</button></div>';
+  document.body.appendChild(ov);requestAnimationFrame(function(){ov.classList.add('on');});
+  function close(){ov.classList.remove('on');setTimeout(function(){ov.remove();},300);}
+  ov.querySelector('#pw-x').onclick=close;ov.addEventListener('click',function(e){if(e.target===ov)close();});
+}
 function wirePl(sc,redraw,pl){
+  sc.querySelectorAll('[data-plw]').forEach(function(b){b.onclick=function(){plWhy(b.dataset.plw,pl);};});
   sc.querySelectorAll('[data-ply]').forEach(function(b){b.onclick=function(){var y=b.dataset.ply,on=!plOpen[y];if(on)plOpen[y]=1;else delete plOpen[y];b.setAttribute('aria-expanded',on);b.nextElementSibling.hidden=!on;
     var a=sc.querySelector('#pl-all');if(a)a.textContent=pl.years.every(function(Y){return plOpen[Y.y];})?'Close all':'Open all';};});
   var a=sc.querySelector('#pl-all');if(a)a.onclick=function(){var all=pl.years.every(function(Y){return plOpen[Y.y];});plOpen={};if(!all)pl.years.forEach(function(Y){plOpen[Y.y]=1;});redraw();};
