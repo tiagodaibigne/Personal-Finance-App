@@ -6,7 +6,7 @@
 // Fonts and the map library (which rarely change) are served from the cache.
 
 // Bump this version string on each deploy to retire old caches cleanly.
-var CACHE = 'pba-cache-v112';
+var CACHE = 'pba-cache-v113';
 
 // The core file(s) that make up the app shell.
 var APP_SHELL = [
@@ -50,7 +50,7 @@ self.addEventListener('fetch', function (e) {
   }
 
   // Fonts and map library: cache-first (static; makes the app look right offline).
-  if (/fonts\.googleapis\.com|fonts\.gstatic\.com|cdnjs\.cloudflare\.com/.test(url.href)) {
+  if (/fonts\.googleapis\.com|fonts\.gstatic\.com|unpkg\.com/.test(url.href)) {
     e.respondWith(
       caches.match(req).then(function (cached) {
         if (cached) return cached;
