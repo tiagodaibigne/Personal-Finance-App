@@ -6,7 +6,7 @@
 // Fonts and the map library (which rarely change) are served from the cache.
 
 // Bump this version string on each deploy to retire old caches cleanly.
-var CACHE = 'pba-cache-v114';
+var CACHE = 'pba-cache-v115';
 
 // The core file(s) that make up the app shell.
 var APP_SHELL = [
