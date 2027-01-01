@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-t0v2UkoQcDfOtyPwq8HXT0ZlLma+wXtx38+yZM8WAnQ=' https://accounts.google.com/gsi/client https://unpkg.com/leaflet@1.9.4/dist/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com/leaflet@1.9.4/dist/ https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://server.arcgisonline.com https://unpkg.com/leaflet@1.9.4/dist/; connect-src 'self' https://sheets.googleapis.com https://www.googleapis.com https://accounts.google.com/gsi/ https://api.frankfurter.app https://api.frankfurter.dev https://fonts.googleapis.com https://fonts.gstatic.com; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JTJ55tZbX8Z6xW36V7x6+t8CVRWZo/uTjm1LxibXsIo=' https://accounts.google.com/gsi/client https://unpkg.com/leaflet@1.9.4/dist/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com/leaflet@1.9.4/dist/ https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://server.arcgisonline.com https://unpkg.com/leaflet@1.9.4/dist/; connect-src 'self' https://sheets.googleapis.com https://www.googleapis.com https://accounts.google.com/gsi/ https://api.frankfurter.app https://api.frankfurter.dev https://fonts.googleapis.com https://fonts.gstatic.com; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"/>
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -202,14 +202,14 @@ select.fi{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 @media (min-width:600px){
   .overlay{max-width:600px}
   #app{max-width:600px;border-left:1px solid var(--border2);border-right:1px solid var(--border2)}
-  .scroll{padding-left:24px;padding-right:24px}
+  .scroll,#pin{padding-left:24px!important;padding-right:24px!important}
   .ph{padding:24px 0 18px}
 }
 /* Large tablet / laptop: wider container, content stays comfortably readable */
 @media (min-width:900px){
   .overlay{max-width:780px}
   #app{max-width:780px}
-  .scroll{padding-left:40px;padding-right:40px}
+  .scroll,#pin{padding-left:40px!important;padding-right:40px!important}
   /* Account cards can show more per row on wide screens */
   .acc-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
 }
@@ -351,13 +351,44 @@ select.fi{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 .bud-legend span{display:flex;align-items:center;gap:7px}
 .bud-legend i{width:2px;height:14px;border-radius:1px;background:var(--t1);opacity:.6;flex-shrink:0}
 .bud-legend .k-p,.bl-p i{width:12px;height:12px;border-radius:3px;background:#2db56e;opacity:.35;flex-shrink:0}
+/* Planning v4.18 — fixed header: title, month arrows, tabs and totals stay, the budgets scroll */
+#pin{flex-shrink:0;position:relative;z-index:5;background:var(--bg);padding:calc(var(--safe-top) + 10px) 14px 10px}
+#pin[hidden]{display:none}
+#pin::after{content:'';position:absolute;left:0;right:0;top:100%;height:16px;background:linear-gradient(var(--bg),transparent);pointer-events:none}
+#pin:not([hidden])+.scroll{padding-top:10px}
+.pin-h{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;margin-bottom:10px}
+.pin-h .pt{font-size:clamp(23px,7vw,28px)}
+#pin .pstep{margin:0!important;gap:0!important;padding:3px;border-radius:99px;min-width:0}
+#pin .pstep>div{min-width:78px;font-size:14px!important;line-height:1.25;white-space:nowrap}
+#pin .tt{margin-bottom:0;background:var(--bg-card);box-shadow:var(--card-shadow)}
+#pin .tb.on.tra{background:var(--nav-pill);color:var(--t1)}
+#pin-sum:not(:empty){display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:10px;margin-top:10px}
+.pt2c{display:flex;flex-direction:column;justify-content:flex-start;width:100%;min-width:0;background:var(--bg-card);border:0;border-radius:20px;box-shadow:var(--card-shadow);padding:11px 14px 12px;text-align:left;color:var(--t1);font-family:var(--font);cursor:pointer}
+.pt2c>*{width:100%}
+.pt2c .a{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.pt2c .a svg{color:var(--t2);flex-shrink:0}
+.pt2c .v{display:block;margin:2px 0 8px;font-size:12.5px;color:var(--t2);white-space:nowrap}
+.pt2c .v b{font-family:var(--mono);font-size:clamp(17px,5.3vw,21px);font-weight:700;letter-spacing:-.05em;color:var(--t1);margin-right:5px}
+.pt2c .v.ov b{color:var(--red)}
+.pt2c .s{display:block;margin-top:8px;font-size:clamp(10.5px,2.95vw,12px);color:var(--t2);line-height:1.35}
+@media (max-height:520px){#pin-sum .bm,#pin-sum .s{display:none}.pt2c .v{margin-bottom:0}}
+/* the sum behind each total */
+.mx{background:var(--bg-card);border-radius:var(--r);padding:6px 16px;margin-bottom:14px}
+.mx .yo-row{padding:11px 0}.mx .yo-row b{font-size:15.5px}.mx .yo-tot .yo-row b{font-size:18px}
+.mx .yo-tot small{color:var(--t2);font-weight:500}
+.mx-n{font-size:13.5px;line-height:1.5;color:var(--t2);margin:0 4px 14px}
+/* budgets never used, and hidden ones */
+.bc-u{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding-top:8px;border-top:1px solid var(--border2);font-size:12.5px;color:var(--t2)}
+.bh-b{min-height:40px;min-width:60px;padding:0 14px;border:0;border-radius:12px;background:var(--bg-input);color:var(--t1);font:600 13.5px var(--font);cursor:pointer;flex-shrink:0;white-space:nowrap}
+.bh{background:var(--bg-card);border-radius:var(--r);box-shadow:var(--card-shadow);padding:0 16px;margin:12px 0 22px}
+.bh-t{display:flex;width:100%;min-height:54px;align-items:center;justify-content:space-between;gap:10px;background:none;border:0;color:var(--t1);font:600 14.5px var(--font);cursor:pointer;text-align:left}
+.bh-t small{display:block;font-size:12px;font-weight:500;color:#d9a441}
+.bh-t svg{transition:transform .15s;color:var(--t2);flex-shrink:0}.bh-t[aria-expanded="true"] svg{transform:rotate(180deg)}
+.bh-r{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border2)}
+.bh-r div{flex:1;min-width:0;font-size:15px;font-weight:600;overflow-wrap:anywhere}.bh-r small{display:block;font-size:12px;font-weight:500;color:var(--t2)}.bh-r small.am{color:#d9a441}
+.bf-hide{display:block;width:100%;min-height:48px;margin-top:6px;background:none;border:0;color:var(--t1);font:600 14.5px var(--font);cursor:pointer}
 /* Planning v4.14 — month/year stepper, totals, year overview */
 .pl-note{display:block;font-size:11px;font-weight:500;color:var(--t2);margin-top:1px}
-.ps{background:var(--bg-card);border-radius:var(--r);box-shadow:var(--card-shadow);padding:12px 16px;margin-bottom:22px}
-.ps-r{display:grid;grid-template-columns:38px repeat(3,minmax(0,1fr));align-items:baseline;gap:6px;padding:5px 0;text-align:right}
-.ps-r span{text-align:left;font-size:13px;font-weight:600}
-.ps-r b{font-family:var(--mono);font-size:clamp(11px,3.3vw,13px);letter-spacing:-.05em;white-space:nowrap}
-.ps-r.hd b{font:500 12px var(--font);letter-spacing:0;color:var(--t2)}
 .bc{background:var(--bg-card);border-radius:var(--r);box-shadow:var(--card-shadow);padding:16px;margin-bottom:22px}
 #p-dashboard .bc{margin-bottom:14px}
 .bc-h{display:flex;align-items:center;gap:12px;margin-bottom:16px}
@@ -443,6 +474,7 @@ select.fi{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 <div id="auth"><div class="auth-logo"><span class="app-logo" role="img" aria-label="Finance" style="width:56px;height:56px"></span><h1>Finance</h1><p>Your personal finance tracker. Data stored privately in your Google Drive.</p></div><button class="btn-google" id="signin-btn"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>Continue with Google</button><p class="auth-note">Your data is stored only in your Google Drive. This app has no server.</p></div>
 <div id="main">
 <div id="cbar" aria-hidden="true"><button class="cb-back" id="cb-back" aria-label="Back to top" tabindex="-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15,18 9,12 15,6"/></svg></button><div class="cb-title" id="cb-title"></div><div class="cb-actions" id="cb-actions"></div></div>
+<div id="pin" hidden></div>
 <div class="scroll" id="scroll">
 <button id="sync-pill" style="display:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span class="sp-t">Tap to update</span><span class="sp-s" id="sync-pill-sub"></span></button>
 <div class="page on" id="p-dashboard"></div>
@@ -474,15 +506,15 @@ const TX_HEADERS=['account','category','currency','amount','ref_currency_amount'
 // ============ APP VERSION & CHANGELOG ============
 // Production-era versioning: MAJOR.MINOR (e.g. v4.0). Bump MINOR each release;
 // bump MAJOR for a significant milestone. Update APP_WHATS_NEW with each release.
-var APP_VERSION='4.17';
+var APP_VERSION='4.18';
 var APP_WHATS_NEW={
-  version:'4.17',
+  version:'4.18',
   date:'January 2027',
   items:[
-    'Every budget bar now has the same height, corners and colours',
-    'The bar colour always matches the status under it: green, amber or red',
-    'Planned bills paid early in the month no longer show as spending too fast',
-    'The Dashboard shows the same budget cards as Planning, month and year together'
+    'Planning: the tabs, the month and the totals now stay at the top while your budgets scroll',
+    'The totals show what is left first. Tap one to see how it adds up',
+    'Hide budgets you don\'t use, and bring them back any time from the bottom of the list',
+    'Earlier years keep their budgets exactly as they were'
   ]
 };
 let sheetId=null,TX=[],ACCOUNTS=[],CATS={expense:[],income:[],transfer:[]},PLANNED=[],BUDGETS=[],SAVINGS_HISTORY=[],userProfile={},curPage='dashboard',txType='expense',selCat=null,trendAcc=null,hideAmounts=false,dashDonutType='expense',statDonutType='expense',recPeriod='30 days',recMonthOff=0,recYearOff=0,recCustomFrom='',recCustomTo='',statPeriod='month',statMonthOff=0,statYear=new Date().getFullYear(),statCustomS='',statCustomE=new Date().toISOString().split('T')[0],statView='summary',lastSync=null;
@@ -857,7 +889,7 @@ async function migrateSchema(){
   // Each entry: tab -> list of columns that should exist (in any position).
   var required={
     'PlannedPayments':['ID','Name','Amount','Currency','Category','Account','Frequency','NextDate','Payee','Active','Notes','PaymentType'],
-    'Budgets':['ID','Category','Monthly','Yearly','Currency','Active','Name','Account','PaymentType','From','To','Series'],
+    'Budgets':['ID','Category','Monthly','Yearly','Currency','Active','Name','Account','PaymentType','From','To','Series','Hidden'],
     'Accounts':['ID','Name','Symbol','Currency','InitialBalance','Colour','Active','CreatedAt','SortOrder','Hidden','AccType','ManualValue'],
     'SavingsHistory':['ID','AccountID','Date','Value','Note','Change']
   };
@@ -888,7 +920,7 @@ async function migrateSchema(){
   return allOk;
 }
 
-async function initSheetHeaders(){await batchUpdate([{range:'Transactions!A1',values:[TX_HEADERS]},{range:'Accounts!A1',values:[['ID','Name','Symbol','Currency','InitialBalance','Colour','Active','CreatedAt','SortOrder','Hidden','AccType','ManualValue']]},{range:'Categories!A1',values:[['ID','Name','Type','Icon','Colour','Labels','Active']]},{range:'PlannedPayments!A1',values:[['ID','Name','Amount','Currency','Category','Account','Frequency','NextDate','Payee','Active','Notes','PaymentType']]},{range:'Budgets!A1',values:[['ID','Category','Monthly','Yearly','Currency','Active','Name','Account','PaymentType','From','To','Series']]},{range:'ExchangeRates!A1',values:[['Date','Base','Target','Rate']]},{range:'Settings!A1',values:[['Key','Value']]}]);}
+async function initSheetHeaders(){await batchUpdate([{range:'Transactions!A1',values:[TX_HEADERS]},{range:'Accounts!A1',values:[['ID','Name','Symbol','Currency','InitialBalance','Colour','Active','CreatedAt','SortOrder','Hidden','AccType','ManualValue']]},{range:'Categories!A1',values:[['ID','Name','Type','Icon','Colour','Labels','Active']]},{range:'PlannedPayments!A1',values:[['ID','Name','Amount','Currency','Category','Account','Frequency','NextDate','Payee','Active','Notes','PaymentType']]},{range:'Budgets!A1',values:[['ID','Category','Monthly','Yearly','Currency','Active','Name','Account','PaymentType','From','To','Series','Hidden']]},{range:'ExchangeRates!A1',values:[['Date','Base','Target','Rate']]},{range:'Settings!A1',values:[['Key','Value']]}]);}
 async function seedDefaults(){const now=new Date().toISOString();const accs=[
   ['£','£ Sterling','£','GBP','0','#4672c4','TRUE',now],
   ['€','€ Euro','€','EUR','0','#2e7a72','TRUE',now],
@@ -1327,6 +1359,9 @@ function cbarSyncActions(){
 function cbarUpdate(){
   var bar=document.getElementById('cbar'),sc=document.getElementById('scroll');if(!bar||!sc)return;
   var page=document.querySelector('.page.on');
+  if(page&&page.id==='p-planning'){ // its own header never scrolls away
+    bar.style.setProperty('--cp',0);bar.style.setProperty('--ct',0);bar.classList.remove('on');bar.setAttribute('aria-hidden','true');return;
+  }
   var ph=page?page.querySelector('.ph'):null,pt=ph?ph.querySelector('.pt'):null;
   var t=document.getElementById('cb-title');
   if(t&&pt&&t.textContent!==pt.textContent)t.textContent=pt.textContent;
@@ -1352,7 +1387,7 @@ function setupCbar(){
   document.getElementById('cb-title').addEventListener('click',top);
   cbarUpdate();
 }
-function render(p){const el=document.getElementById('p-'+p);if(!el)return;el.innerHTML='';({dashboard:renderDashboard,records:renderRecords,statistics:renderStatistics,planning:renderPlanning,more:renderMore}[p]||renderDashboard)(el);try{setupCbar();CBAR.sig='';cbarUpdate();}catch(e){}}
+function render(p){const el=document.getElementById('p-'+p);if(!el)return;el.innerHTML='';({dashboard:renderDashboard,records:renderRecords,statistics:renderStatistics,planning:renderPlanning,more:renderMore}[p]||renderDashboard)(el);pinSync();try{setupCbar();CBAR.sig='';cbarUpdate();}catch(e){}}
 function setupFab(){if(window._wired_setupFab)return;window._wired_setupFab=true;document.getElementById('fab').addEventListener('click',()=>{selCat=null;txType='expense';document.getElementById('m-amt').value='';document.getElementById('m-note').value='';document.getElementById('m-labels').value='';document.getElementById('m-payee').value='';var lastPT='Cash';try{lastPT=localStorage.getItem('financeLastPayType')||'Cash';}catch(e){}if(document.getElementById('m-paytype'))document.getElementById('m-paytype').value=lastPT;document.getElementById('m-date').value=new Date().toLocaleDateString('en-CA');
     var nowTime=new Date();
     var hh=String(nowTime.getHours()).padStart(2,'0');
@@ -2661,16 +2696,17 @@ function readBudget(o){
     from=(ts>1e12?new Date(ts).getFullYear():new Date().getFullYear())+'-01';
   }
   var to=/^\d{4}-\d{2}$/.test(o.To||'')?o.To:'';
-  return Object.assign(o,{from:from,to:to,series:o.Series||o.ID,monthly:monthly||yearly/12,yearly:yearly||monthly*12});
+  return Object.assign(o,{from:from,to:to,series:o.Series||o.ID,hidden:/^\d{4}$/.test(o.Hidden||'')?o.Hidden:'',monthly:monthly||yearly/12,yearly:yearly||monthly*12});
 }
 function setBudgets(rows){
   BUDGET_ALL=rowsToObjects(rows).filter(function(b){return b.Active==='TRUE'||b.Active==='HIST';}).map(readBudget);
   BUDGETS=BUDGET_ALL.filter(function(b){return b.Active==='TRUE';});
 }
 // The budgets in force in a month. A year uses the ones in force at its end (December).
-function budgetsAt(ym){
+function isHiddenAt(b,ym){return !!b.hidden&&ym.substring(0,4)>=b.hidden;}
+function budgetsAt(ym,withHidden){
   var best={};
-  BUDGET_ALL.forEach(function(b){if(b.from<=ym&&(!b.to||b.to>=ym)&&(!best[b.series]||b.from>best[b.series].from))best[b.series]=b;});
+  BUDGET_ALL.forEach(function(b){if((withHidden||!isHiddenAt(b,ym))&&b.from<=ym&&(!b.to||b.to>=ym)&&(!best[b.series]||b.from>best[b.series].from))best[b.series]=b;});
   return Object.keys(best).map(function(k){return best[k];}).sort(function(a,b){return limitGBP(b,'yearly')-limitGBP(a,'yearly')||budgetName(a).localeCompare(budgetName(b));});
 }
 function limitGBP(b,kind){return toGBP(b[kind],b.Currency||'GBP');}
@@ -3348,6 +3384,7 @@ function renderPlanning(el){
   function redraw(){
     var cont=document.getElementById('plan-content');
     if(!cont)return;
+    pinSet('','');
     if(tab==='planned'){
       var today=new Date();
       var planList=planSort(PLANNED.filter(planPasses));
@@ -3437,20 +3474,34 @@ function renderPlanning(el){
     else{renderBudgetTab(cont,tab,redraw);}
   }
 
-  el.innerHTML='<div class="ph"><h1 class="pt">Planning</h1></div>'
+  // The header lives in #pin, outside the scrolling area.
+  var pin=document.getElementById('pin');
+  pin.innerHTML='<div class="pin-h"><h1 class="pt">Planning</h1><div id="pin-step"></div></div>'
     +'<div class="tt">'
     +[['planned','Planned'],['monthly','Monthly'],['yearly','Yearly'],['overview','Overview']].map(function(t){return '<button class="tb'+(tab===t[0]?' on tra':'')+'" data-tab="'+t[0]+'">'+t[1]+'</button>';}).join('')
-    +'</div><div id="plan-content"></div>';
-  el.querySelectorAll('.tb[data-tab]').forEach(function(btn){
+    +'</div><div id="pin-sum"></div>';
+  el.innerHTML='<div id="plan-content"></div>';
+  pin.querySelectorAll('.tb[data-tab]').forEach(function(btn){
     btn.addEventListener('click',function(){
-      el.querySelectorAll('.tb[data-tab]').forEach(function(b){b.classList.remove('on','tra');});
-      btn.classList.add('on','tra');tab=planTab=btn.dataset.tab;redraw();
+      pin.querySelectorAll('.tb[data-tab]').forEach(function(b){b.classList.remove('on','tra');});
+      btn.classList.add('on','tra');tab=planTab=btn.dataset.tab;redraw();document.getElementById('scroll').scrollTop=0;
     });
   });
   redraw();
 }
 
 
+// Fill the fixed header: the month or year arrows, and the totals.
+function pinSet(step,sum,go){
+  var a=document.getElementById('pin-step'),b=document.getElementById('pin-sum');if(!a||!b)return;
+  a.innerHTML=step;b.innerHTML=sum;
+  if(go){document.getElementById('pl-prev').onclick=function(){go(-1);};document.getElementById('pl-next').onclick=function(){go(1);};}
+}
+// The fixed header belongs to Planning only.
+function pinSync(){
+  var pin=document.getElementById('pin'),on=document.getElementById('p-planning').classList.contains('on');
+  pin.hidden=!on;if(!on)pin.innerHTML='';
+}
 function firstYear(){var y=new Date().getFullYear();TX.forEach(function(t){var v=+(t.date||'').substring(0,4);if(v>1990&&v<y)y=v;});return y;}
 function stepper(label,note,canPrev,canNext){
   function a(id,dis,pts,nm){return '<button class="parr" id="'+id+'" aria-label="'+nm+'"'+(dis?' disabled':'')+'><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="'+pts+'"/></svg></button>';}
@@ -3463,11 +3514,72 @@ function budgetLine(b,o){
   return budgetRow(function(t){return '<span>'+esc(o.label)+' <em>'+t.used.toFixed(0)+'%</em></span>';},spentParts(b,o.pre),limitGBP(b,o.kind),pl,o);
 }
 // One budget card: icon, name, then one row per period. Planning adds the Edit button.
-function budgetCard(b,periods,canEdit){
+function budgetCard(b,periods,canEdit,foot){
   var cat=getCat(b.Category),nm=budgetName(b);
   return '<section class="bc"><div class="bc-h">'+catTile(cat)+'<div class="bc-n"><h3>'+esc(nm)+'</h3>'+(nm!==cat.Name?'<p>'+esc(cat.Name)+'</p>':'')+'</div>'
     +(canEdit?'<button class="bc-e" data-bud-edit="'+esc(b.ID)+'" aria-label="Edit '+esc(nm)+'">Edit</button>':'')+'</div>'
-    +periods.map(function(o){return budgetLine(b,o);}).join('')+'</section>';
+    +periods.map(function(o){return budgetLine(b,o);}).join('')+(foot||'')+'</section>';
+}
+// All the budgets on screen added up, for one month or one year.
+function budgetTotals(list,o){
+  var r={b:0,s:0,pl:0,out:0},seen={},cats={};
+  list.forEach(function(x){
+    r.b+=limitGBP(x,o.kind);var c=catKey(x.Category),k=c+'|'+(x.Account||'')+'|'+(x.PaymentType||'');cats[c]=1;
+    if(!seen[k]){seen[k]=1;r.s+=spentOn(x,o.pre);if(o.when!=='past')r.pl+=plannedForCategory(x.Category,o.start,o.end,x);}
+  });
+  var memo={};
+  TX.forEach(function(t){
+    if(t.type!=='expense'||(t.date||'').substring(0,o.pre.length)!==o.pre)return;
+    var c=t.category;if(memo[c]===undefined)memo[c]=isMove(c)||!!cats[catKey(c)];
+    if(!memo[c])r.out+=txGBP(t);
+  });
+  return r;
+}
+// Tap a total: the sum behind it, line by line.
+function openBudgetSum(list,o,t){
+  var ov=document.createElement('div');ov.className='overlay';ov.style.zIndex='300';
+  var nm=o.kind==='monthly'?ymLabel(o.pre):o.pre,left=t.b-t.s,free=left-t.pl,past=o.when==='past';
+  function row(l,sub,v,c){return '<div class="yo-row"><span>'+l+(sub?'<small>'+sub+'</small>':'')+'</span><b'+(c?' style="color:'+c+'"':'')+'>'+v+'</b></div>';}
+  function res(l,neg,sub,v){return '<div class="yo-tot">'+row(v<-.005?neg:l,sub,fmt(Math.abs(v)),v<-.005?'var(--red)':'var(--green)')+'</div>';}
+  ov.innerHTML='<div class="sheet"><div class="handle"></div><div class="mtitle">'+nm+'</div><div class="mx">'
+    +row('Budget','Your '+list.length+(list.length===1?' budget':' budgets added up'),fmt(t.b))
+    +row('Spent',past?'What went out':'What has already gone out','−'+fmt(t.s))
+    +res(past?'Unspent':'Left','Over budget','',left)
+    +(t.pl>0?row('Planned','Payments still to come','−'+fmt(t.pl))+res('Free to spend','Short','After your planned payments',free):'')+'</div>'
+    +(t.out>=1?'<p class="mx-n">'+fmt(t.out)+' more was spent in categories with no budget showing. It is not counted here.</p>':'')
+    +'<button class="btn sec" id="bs-close">Close</button></div>';
+  document.body.appendChild(ov);requestAnimationFrame(function(){ov.classList.add('on');});
+  function close(){ov.classList.remove('on');setTimeout(function(){ov.remove();},300);}
+  ov.querySelector('#bs-close').onclick=close;ov.addEventListener('click',function(e){if(e.target===ov)close();});
+}
+// ---- Hidden budgets. Hidden = the year a budget is hidden from (one column in the Budgets tab).
+// It leaves the lists and the totals from that year on. Earlier years keep it. Nothing is deleted.
+function hiddenBudgets(ym){return budgetsAt(ym,true).filter(function(b){return isHiddenAt(b,ym);});}
+function unusedNote(b,y){ // worth offering to hide: nothing spent last year or this year, nothing planned
+  if(y<new Date().getFullYear()||!TX.some(function(t){return (t.date||'').substring(0,4)===String(y-1);}))return '';
+  if(spentOn(b,String(y-1))>0||spentOn(b,String(y))>0||plannedForCategory(b.Category,new Date(y,0,1),new Date(y,11,31,23,59,59),b)>0)return '';
+  return '<div class="bc-u"><span>Nothing spent in '+(y-1)+'</span><button class="bh-b" data-bud-hide="'+esc(b.ID)+'" aria-label="Hide '+esc(budgetName(b))+'">Hide</button></div>';
+}
+var hiddenOpen=false;
+function hiddenBlock(hid,y){
+  if(!hid.length)return '';
+  var sp=hid.map(function(b){return spentOn(b,String(y));}),used=sp.filter(function(v){return v>0;}).length;
+  return '<div class="bh"><button class="bh-t" aria-expanded="'+hiddenOpen+'"><span>Hidden budgets ('+hid.length+')'+(used?'<small>'+used+(used===1?' has':' have')+' spending in '+y+'</small>':'')+'</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6,9 12,15 18,9"/></svg></button>'
+    +'<div class="bh-l"'+(hiddenOpen?'':' hidden')+'>'+hid.map(function(b,i){return '<div class="bh-r">'+catTile(getCat(b.Category))+'<div>'+esc(budgetName(b))+'<small>'+fmt(limitGBP(b,'yearly'))+' a year</small>'+(sp[i]>0?'<small class="am">'+fmt(sp[i])+' spent in '+y+'</small>':'')+'</div><button class="bh-b" data-bud-show="'+esc(b.ID)+'" aria-label="Show '+esc(budgetName(b))+' again">Show</button></div>';}).join('')+'</div></div>';
+}
+// year = hide from that year on; '' = show again.
+async function setBudgetHidden(b,year,btn,done){
+  var txt=btn.textContent;btn.disabled=true;btn.textContent=year?'Hiding…':'Showing…';
+  try{
+    await writeBudgets(function(t){return t.series(b).map(function(r){return t.patch(r,{Hidden:year?String(year):''});});});
+    toast(budgetName(b)+(year?' hidden. It\'s at the bottom of the list.':' is back'),'suc');done();
+  }catch(e){console.error(e);toast('Could not save. Nothing changed.','err');btn.disabled=false;btn.textContent=txt;}
+}
+function wireHidden(cont,y,redraw){
+  function find(id){return BUDGET_ALL.find(function(x){return x.ID===id;});}
+  cont.querySelectorAll('[data-bud-hide]').forEach(function(el){el.onclick=function(){setBudgetHidden(find(el.dataset.budHide),y,el,redraw);};});
+  cont.querySelectorAll('[data-bud-show]').forEach(function(el){el.onclick=function(){setBudgetHidden(find(el.dataset.budShow),'',el,redraw);};});
+  var t=cont.querySelector('.bh-t');if(t)t.onclick=function(){hiddenOpen=!hiddenOpen;t.setAttribute('aria-expanded',hiddenOpen);cont.querySelector('.bh-l').hidden=!hiddenOpen;};
 }
 function periodOf(kind,ym){
   var now=new Date(),y=+ym.substring(0,4),m=+ym.substring(5)-1,mon=kind==='monthly';
@@ -3482,22 +3594,27 @@ function renderBudgetTab(cont,kind,redraw){
   var ym=mon?ymShift(ymNow(),planMonthOff):ymKey(cy+planYearOff,0),y=+ym.substring(0,4),m=+ym.substring(5)-1;
   var list=budgetsAt(mon?ym:ymKey(y,11)),label=mon?ymLabel(ym):String(y);
   var M=mon?periodOf('monthly',ym):y===cy?periodOf('monthly',ymNow()):null,Y=periodOf('yearly',ym),lead=mon?M:Y,also=mon?Y:M;
-  function total(o){
-    var b=0,sp=0,seen={};
-    list.forEach(function(x){b+=limitGBP(x,o.kind);var k=catKey(x.Category)+'|'+(x.Account||'')+'|'+(x.PaymentType||'');if(!seen[k]){seen[k]=1;sp+=spentOn(x,o.pre);}});
-    var l=b-sp,ov=l<-.005;
-    return '<div class="ps-r"><span>'+(o.kind==='monthly'?o.start.toLocaleDateString('en-GB',{month:'short'}):o.start.getFullYear())+'</span><b>'+fmt(b)+'</b><b>'+fmt(sp)+'</b><b style="color:'+(ov?'var(--red)':'var(--green)')+'">'+(ov?'-':'')+fmt(Math.abs(l))+'</b></div>';
+  var list2=also?[lead,also]:[lead],tot=list2.map(function(o){return budgetTotals(list,o);});
+  function tile(o,t,i){
+    var l=t.b-t.s,ov=l<-.005,nm=o.kind==='monthly'?o.start.toLocaleDateString('en-GB',{month:'long'}):String(o.start.getFullYear());
+    return '<button class="pt2c" data-tot="'+i+'" aria-label="'+nm+': how this adds up"><span class="a">'+nm+'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/></svg></span>'
+      +'<span class="v'+(ov?' ov':'')+'"><b>'+short(l)+'</b>'+(ov?'over':o.when==='past'?'unspent':'left')+'</span>'
+      +meter(t.b>0?t.s/t.b*100:0,t.b>0?(t.s+t.pl)/t.b*100:0,ov?'#e05252':'#2db56e',o.when==='now'?o.pace:undefined)
+      +'<span class="s">'+short(t.s)+' spent of '+short(t.b)+'</span></button>';
   }
-  var html=stepper(label,lead.when==='now'?(mon?'This month':'This year'):lead.when==='future'?'Ahead':'',y>fy||(mon&&m>0),mon?ym<ymKey(cy+1,11):y<cy+1);
+  pinSet(stepper(mon?new Date(y,m,1).toLocaleDateString('en-GB',{month:'short',year:'numeric'}).replace('Sept','Sep'):label,lead.when==='now'?(mon?'This month':'This year'):lead.when==='future'?'Ahead':'Past',y>fy||(mon&&m>0),mon?ym<ymKey(cy+1,11):y<cy+1),
+    list.length?list2.map(function(o,i){return tile(o,tot[i],i);}).join(''):'',
+    function(n){if(mon)planMonthOff+=n;else planYearOff+=n;redraw();});
+  document.querySelectorAll('#pin-sum [data-tot]').forEach(function(x){x.onclick=function(){openBudgetSum(list,list2[+x.dataset.tot],tot[+x.dataset.tot]);};});
+  var hid=hiddenBudgets(mon?ym:ymKey(y,11)),html='';
   if(list.length){
-    html+='<div class="ps"><div class="ps-r hd"><span></span><b>Budget</b><b>Spent</b><b>Left</b></div>'+total(lead)+(also?total(also):'')+'</div>'
-      +list.map(function(b){return budgetCard(b,also?[lead,also]:[lead],true);}).join('')
+    html+=list.map(function(b){return budgetCard(b,list2,true,unusedNote(b,y));}).join('')
       +(lead.when==='now'?'<div class="bud-legend"><span><i class="k-p"></i>Planned</span><span><i></i>Today, if you spent evenly</span></div>':'');
-  }else html+='<div class="empty"><p>No budgets on record for '+label+'.<br>Add one below.</p></div>';
+  }else html+='<div class="empty"><p>No budgets '+(hid.length?'showing':'on record')+' for '+label+'.<br>Add one below.</p></div>';
+  html+=hiddenBlock(hid,y);
   html+='<button class="btn sec" id="add-bud-btn" style="margin-top:4px">+ Add budget</button>';
   cont.innerHTML=html;
-  var go=function(n){if(mon)planMonthOff+=n;else planYearOff+=n;redraw();};
-  cont.querySelector('#pl-prev').onclick=function(){go(-1);};cont.querySelector('#pl-next').onclick=function(){go(1);};
+  wireHidden(cont,y,redraw);
   cont.querySelector('#add-bud-btn').onclick=function(){openBudgetForm(null,kind,ym,redraw);};
   cont.querySelectorAll('[data-bud-edit]').forEach(function(el){el.onclick=function(){var b=BUDGET_ALL.find(function(x){return x.ID===el.dataset.budEdit;});if(b)openBudgetForm(b,kind,ym,redraw);};});
 }
@@ -3509,8 +3626,8 @@ function renderYearOverview(cont,redraw){
   var left=f.budget-f.inBudget,over=left<-.005,pct=f.budget>0?Math.min(f.inBudget/f.budget*100,100):0;
   function row(l,v,c,sub){return '<div class="yo-row"><span>'+l+(sub?'<small>'+sub+'</small>':'')+'</span><b'+(c?' style="color:'+c+'"':'')+'>'+v+'</b></div>';}
   function sg(v){return (v<0?'-':'+')+fmt(v);}
-  var h=stepper(String(y),y===cy?'This year':future?'Ahead':'',y>fy,y<cy+1);
-  h+='<div class="card yo-card"><div class="sec-lbl">Budget for '+y+'</div>';
+  pinSet(stepper(String(y),y===cy?'This year':future?'Ahead':'Past',y>fy,y<cy+1),'',function(n){planYearOff+=n;redraw();});
+  var h='<div class="card yo-card"><div class="sec-lbl">Budget for '+y+'</div>';
   if(f.budget>0){
     h+='<div class="yo-big">'+fmt(f.budget)+'</div>'
       +'<div style="margin:12px 0 0">'+meter(pct,0,over?'#e05252':'#2db56e')+'</div>'
@@ -3551,10 +3668,9 @@ function renderYearOverview(cont,redraw){
     h+='<button class="yo-yr'+(q===y?' on':'')+'" data-yoyear="'+q+'"><span>'+q+'</span><span>'+(g.budget>0?short(g.budget):'–')+'</span><span>'+(g.count?short(g.spent):'–')+'</span><span style="color:'+(!g.count?'var(--t2)':k>=0?'var(--green)':'var(--red)')+'">'+(g.count?(k<0?'-':'')+short(k):'–')+'</span></button>';}
   h+='</div>';
   cont.innerHTML=h;
-  cont.querySelector('#pl-prev').onclick=function(){planYearOff--;redraw();};cont.querySelector('#pl-next').onclick=function(){planYearOff++;redraw();};
   cont.querySelectorAll('[data-yoyear]').forEach(function(el){el.onclick=function(){planYearOff=+el.dataset.yoyear-cy;redraw();document.getElementById('scroll').scrollTop=0;};});
   if(!past)cont.querySelectorAll('[data-yocat]').forEach(function(el){el.onclick=function(){
-    var id=el.dataset.yocat,key=catKey(id),b=budgetsAt(ymKey(y,11)).filter(function(x){return catKey(x.Category)===key;})[0];
+    var id=el.dataset.yocat,key=catKey(id),b=budgetsAt(ymKey(y,11)).concat(hiddenBudgets(ymKey(y,11))).filter(function(x){return catKey(x.Category)===key;})[0];
     openBudgetForm(b||null,'yearly',ymKey(y,0),redraw,id);
   };});
 }
@@ -3579,7 +3695,7 @@ async function writeBudgets(plan){
 }
 async function migrateBudgetColumns(){
   var rows=await readSheet('Budgets!1:1'),head=(rows[0]||[]).slice();
-  var miss=['ID','Category','Monthly','Yearly','Currency','Active','Name','Account','PaymentType','From','To','Series'].filter(function(c){return head.indexOf(c)<0;});
+  var miss=['ID','Category','Monthly','Yearly','Currency','Active','Name','Account','PaymentType','From','To','Series','Hidden'].filter(function(c){return head.indexOf(c)<0;});
   if(miss.length)await gapi.client.sheets.spreadsheets.values.update({spreadsheetId:sheetId,range:'Budgets!A1',valueInputOption:'RAW',resource:{values:[head.concat(miss)]}});
 }
 // One form for adding and editing. kind = the tab it was opened from; ym = the month (or January of the year) on screen.
@@ -3604,6 +3720,7 @@ function openBudgetForm(b,kind,ym,onDone,presetCat){
     +'<div class="fg"><label class="fl">Account (optional)</label><select class="fi" id="bf-acc">'+accs+'</select></div>'
     +'<div class="fg"><label class="fl">Payment type (optional)</label><select class="fi" id="bf-pay">'+pays+'</select></div>'
     +'<button class="btn pri" id="bf-save">'+(b?'Save changes':'Add budget')+'</button><button class="btn sec" id="bf-cancel">Cancel</button>'
+    +(b&&(b.hidden||+ym.substring(0,4)>=new Date().getFullYear())?'<button class="bf-hide" id="bf-hide">'+(b.hidden?'Show this budget again':'Hide this budget')+'</button>':'')
     +(b?'<button class="bf-del" id="bf-del">Delete this budget</button>':'')+'</div>';
   document.body.appendChild(overlay);requestAnimationFrame(function(){overlay.classList.add('on');});
   var $=function(id){return overlay.querySelector('#'+id);},num=function(id){return r2(parseFloat($(id).value)||0);};
@@ -3615,6 +3732,7 @@ function openBudgetForm(b,kind,ym,onDone,presetCat){
   $('bf-cur').onchange=eq;eq();
   function close(){overlay.classList.remove('on');setTimeout(function(){overlay.remove();},300);}
   $('bf-cancel').onclick=close;overlay.addEventListener('click',function(e){if(e.target===overlay)close();});
+  if($('bf-hide'))$('bf-hide').onclick=function(){setBudgetHidden(b,b.hidden?'':ym.substring(0,4),$('bf-hide'),function(){close();if(onDone)onDone();});};
   if(b)$('bf-del').onclick=async function(){
     var hasPast=BUDGET_ALL.some(function(x){return x.series===b.series&&x.from<ym;});
     if(!confirm('Delete "'+budgetName(b)+'" from '+lab+' onwards?\n\n'+(hasPast?'Everything before '+lab+' stays on record. ':'')+'Your transactions are not touched.'))return;
@@ -3631,6 +3749,7 @@ function openBudgetForm(b,kind,ym,onDone,presetCat){
   $('bf-save').onclick=async function(){
     var mo=num('bf-m'),yr=num('bf-y');if(mo>0&&!yr)yr=r2(mo*12);if(yr>0&&!mo)mo=r2(yr/12);
     if(!(mo>0&&yr>0)){toast('Enter a limit','err');return;}
+    if(!b&&hiddenBudgets(ym).some(function(x){return catKey(x.Category)===catKey($('bf-cat').value);})){toast('You already have this one hidden. Tap Show at the bottom of the list.','err');return;}
     var btn=$('bf-save'),txt=btn.textContent;btn.disabled=true;btn.textContent='Saving…';
     var cat=$('bf-cat').value,cu=$('bf-cur').value,scope=$('bf-scope').value;
     var common={Category:cat,Name:$('bf-name').value.trim()||cat,Account:$('bf-acc').value,PaymentType:$('bf-pay').value},lim={Monthly:mo,Yearly:yr,Currency:cu};
@@ -3785,6 +3904,8 @@ function downloadUserGuide(){
     h+='<p>Every budget has a <b>monthly</b> limit and a <b>yearly</b> limit, and each card shows both. The Monthly tab puts the month first; the Yearly tab puts the year first. Use the arrows to step through months or years, up to the end of next year.</p>'
     +'<ul><li>The yearly limit is 12 times the monthly one unless you type your own.</li>'
     +'<li>When you change a limit, past months and years keep the limit they had at the time.</li>'
+    +'<li><b>The totals at the top</b> show what is left: all your budgets added up, minus what you have spent. Tap one to see the sum line by line, including planned payments still to come.</li>'
+    +'<li><b>Hide</b> a budget you do not use. It leaves the list, the Dashboard and the totals from that year on. Earlier years keep it. To bring it back, open <b>Hidden budgets</b> at the bottom of the list and tap Show.</li>'
     +'<li><b>Delete this budget</b> is inside Edit. It removes the budget from the period on screen onwards. Earlier periods stay on record and your transactions are not touched.</li>'
     +'<li><b>Overview</b> shows the whole year: budget, expected income, spending per category against the year before, and every year on record. Step to next year and tap a category to plan ahead.</li></ul>';
 
